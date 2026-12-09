@@ -8,4 +8,9 @@ describe('App', () => {
     render(<App />);
     expect(screen.getByRole('heading', { name: /component kit/iu })).toBeInTheDocument();
   });
+
+  it('renders the modal showcase trigger', () => {
+    render(<App />);
+    expect(screen.getByRole('button', { name: 'Открыть длинный диалог' })).toBeInTheDocument();
+  });
 });
