@@ -369,3 +369,243 @@
 - **Decision & justification:** Read the current match synchronously and use `useSyncExternalStore` for snapshot/subscription lifecycle, because the browser exposes `matchMedia` before subscription and this avoids an extra render or UI flash.
 - **Concepts explained:** `useSyncExternalStore` coordinates reading a current snapshot with subscribing to updates and replacing the subscription when its inputs change.
 - **TODO:** The new hook tests, build/type-check, lint, and formatting checks pass. The full unit suite still fails on the Modal outside-click focus-restoration assertion; that test also fails when run alone.
+
+## 2026-12-10 — Choosing Combobox state ownership
+
+- **Did:** Recorded the state ownership model for the Combobox; implementation has not started.
+- **Options considered:** Controlled only, uncontrolled only, or support both; weighed parent access to the selected value, standalone use, and API complexity. Read `docs/advanced-hooks.md` → Composition patterns → Sharing State Between Components.
+- **Decision & justification:** Support both controlled and uncontrolled modes, because the Combobox should work with an external source of truth in forms and independently in standalone scenarios, while keeping one internal state model.
+- **Concepts explained:** Controlled and uncontrolled modes differ in who owns the selected value; a shared component API can support both modes without duplicating its behavior.
+- **TODO:** Decide the Combobox API shape and imperative actions before implementation.
+
+## 2026-12-10 — Choosing Combobox imperative actions
+
+- **Did:** Recorded the minimum public imperative handle for the Combobox; implementation has not started.
+- **Options considered:** Expose `focus()` only, expose both `focus()` and `reset()`, or define another small action set; weighed genuine external DOM actions against behavior expressible through props and state. Read `docs/advanced-hooks.md` → Refs and the DOM.
+- **Decision & justification:** Expose `focus()` only, because programmatic focus is the genuine imperative DOM action, while reset, filtering, and opening can remain declarative.
+- **Concepts explained:** An imperative handle should expose a narrow action API for operations that cannot be represented naturally as declarative state.
+- **TODO:** Decide the Combobox API shape before implementation.
+
+## 2026-12-10 — Choosing the Combobox API shape
+
+- **Did:** Selected a compound-component API for the Combobox; implementation has not started.
+- **Options considered:** A props-driven component, compound components sharing state, or another design; weighed composition flexibility, state sharing, discoverability, and type safety. Read `docs/advanced-hooks.md` → Composition patterns.
+- **Decision & justification:** Use compound components to keep the library architecture consistent with Modal, separate the input and options-list responsibilities, and allow flexible markup while retaining strict types and ARIA wiring.
+- **Concepts explained:** Compound components can divide responsibilities while sharing state through context.
+- **TODO:** Sketch the component parts, state flow, keyboard behavior, and focused RTL coverage before implementation.
+
+## 2026-12-10 — Planning the Combobox behavior
+
+- **Did:** Outlined `Root`, `Input`, `List`, `Option`, and `Empty` parts; Root will coordinate selected value, list visibility, and active option, while Input handles filtering, keyboard navigation, and combobox ARIA attributes.
+- **Options considered:** Shared context for compound parts, with keyboard selection, stable generated IDs, and RTL assertions on user-visible behavior. Read `docs/advanced-hooks.md` → Composition patterns, Refs and the DOM, and Accessible widgets → Combobox.
+- **Decision & justification:** Use a shared Root context; the input and list have separate responsibilities, while context keeps selection, active-descendant, and ARIA relationships coherent. Keyboard interaction will include ArrowUp/ArrowDown, Home/End, Enter, Escape, and native Tab.
+- **Concepts explained:** `aria-activedescendant` can identify the currently active option while DOM focus stays in the input; generated IDs tie the input to its list and active option.
+- **TODO:** Confirm whether list visibility is externally controlled and how options expose their searchable labels before implementation.
+
+## 2026-12-10 — Choosing Combobox open-state ownership
+
+- **Did:** Chose internal ownership for the Combobox list's open state.
+- **Options considered:** Keep `open` internal to Root, support controlled and uncontrolled `open` props, or defer external control; weighed parent-driven visibility needs against coupling with input and keyboard behavior. Read `docs/advanced-hooks.md` → Composition patterns → Sharing State Between Components.
+- **Decision & justification:** Keep `open` internal because it is coupled to input, focus, and navigation; external control without a current need would add API complexity and risk desynchronization.
+- **Concepts explained:** State with no external consumer can stay local to the component's shared Root state.
+- **TODO:** Choose the typed searchable-label contract for options before implementation.
+
+## 2026-12-10 — Choosing the Combobox option text contract
+
+- **Did:** Chose how options provide searchable text; implementation has not started.
+- **Options considered:** Use string children as the label, require a separate label/text prop for all options, or use a hybrid contract; weighed concise JSX, custom option markup, and reliable filtering/accessibility. Read `docs/advanced-hooks.md` → Composition patterns and Accessible widgets → Combobox.
+- **Decision & justification:** Use optional `textValue` with fallback to string/number children, and warn in development when complex children omit `textValue`, because this keeps simple options concise while making rich options' search text explicit.
+- **Concepts explained:** Display content and searchable text can be separated when an option contains rich markup.
+- **TODO:** Student authors the initial public Combobox types and API draft for review before component behavior is implemented.
+
+## 2026-12-10 — Choosing the Combobox value type
+
+- **Did:** Chose a shared `string | number` value domain and a controlled/uncontrolled discriminated prop model; implementation has not started.
+- **Options considered:** Restrict values to strings, allow strings or numbers, or define another model; weighed common identifier formats, type precision, and consistency between Root and Option. Compared Root ownership props with `src/components/Accordion/Accordion.types.ts`.
+- **Decision & justification:** Use `string | number` to support string keys and numeric IDs without casts, while using mutually exclusive controlled/uncontrolled props and requiring `onValueChange` for controlled values.
+- **Concepts explained:** A discriminated prop union can reject conflicting ownership props; separate generics on compound parts are not automatically tied together by JSX children.
+- **TODO:** Decide whether Root/Option type consistency should be enforced through a more complex API or represented as a shared runtime value domain.
+
+## 2026-12-10 — Setting the Combobox type guarantee
+
+- **Did:** Chose a shared `string | number` type domain without claiming that JSX compound children enforce one concrete primitive type across Root and Option.
+- **Options considered:** Keep the practical common type domain and validate behavior at runtime, or add API/type complexity to pursue a stronger cross-part generic constraint; weighed ease of use against the guarantee TypeScript can actually provide. Read `docs/advanced-hooks.md` → Composition patterns.
+- **Decision & justification:** Use the common domain and verify option/value correspondence through component behavior and tests, because that honestly matches the compile-time guarantee without unnecessary API complexity.
+- **Concepts explained:** An optional phantom marker does not constrain a separate child component's generic type.
+- **TODO:** Add the public types file, then review the shared context shape before implementing interaction behavior.
+
+## 2026-12-10 — Defining the Combobox public types
+
+- **Did:** Added public types for Root, Input, List, Option, Empty, and the `focus()` handle. TypeScript, Oxlint, and Oxfmt checks pass.
+- **Options considered:** Keep controlled and uncontrolled modes mutually exclusive, use a shared `string | number` value domain, and separate searchable text from rendered option content. Read `docs/advanced-hooks.md` → Composition patterns and Refs and the DOM.
+- **Decision & justification:** Use a discriminated Root value-props union, keep the same broad value domain for Option, and leave cross-part consistency to component behavior and tests.
+- **Concepts explained:** Native element props can be reused while omitting attributes whose semantics the component owns.
+- **TODO:** Student sketches the shared context contract before Root state and interaction behavior are implemented.
+
+## 2026-12-10 — Planning Combobox query and option registration
+
+- **Did:** Chose Input-owned query state with `onInputValueChange` notifications and context registration for mounted Option parts.
+- **Options considered:** Local or controlled/uncontrolled query; option registration, child traversal, or a separate collection; weighed API complexity, nesting/conditional rendering, order, and disabled options. Read `docs/advanced-hooks.md` → Composition patterns and Accessible widgets → Combobox.
+- **Decision & justification:** Keep query local to Input and register Option parts through context, because input and filtering stay colocated while Root can learn the current nested option set without fragile child traversal or duplicate data.
+- **Concepts explained:** Compound children can report their metadata to a shared context as they mount and unmount.
+- **TODO:** Resolve the shared query flow, then define context fields and registration lifecycle.
+
+## 2026-12-10 — Choosing Combobox query ownership
+
+- **Did:** Moved query ownership to Root context so sibling parts share one current filter value.
+- **Options considered:** Keep query local to Input and publish it to siblings, let Root context own it, or defer filtering; weighed a single source of truth against synchronization complexity and sibling access. Read `docs/advanced-hooks.md` → Composition patterns → Sharing State Between Components.
+- **Decision & justification:** Let Root context own query because filtering, navigation, and the sibling Input/List/Option/Empty parts then use one value without extra synchronization channels.
+- **Concepts explained:** Context makes state available to sibling compound parts under a shared Root.
+- **TODO:** Implement Root state and option registration using the context contract.
+
+## 2026-12-10 — Choosing the Combobox matching rule
+
+- **Did:** Chose case-insensitive substring matching for option filtering.
+- **Options considered:** Case-insensitive substring, case-insensitive prefix, exact match, or another rule; weighed expected partial-input behavior, breadth of results, and test predictability. Read `docs/advanced-hooks.md` → Accessible widgets → Combobox.
+- **Decision & justification:** Use case-insensitive substring matching because users can search by part of a word or phrase without being restricted to prefixes, while keeping matching predictable.
+- **Concepts explained:** Filtering uses an option's `textValue` when available and a simple string child otherwise.
+- **TODO:** Implement Root state and registration lifecycle, then connect the compound parts and RTL behavior tests.
+
+## 2026-12-10 — Drafting Combobox value ownership logic
+
+- **Did:** Drafted controlled/uncontrolled value selection and a commit function; normalized the initial uncontrolled value to `null`. The snippet has not yet been integrated.
+- **Options considered:** Start with value ownership, option registration lifecycle, or filtering helpers; weighed which behavior is most isolated and easiest to validate. Read `src/components/Accordion/Accordion.tsx` and `docs/advanced-hooks.md` → Sharing State Between Components.
+- **Decision & justification:** Start with controlled/uncontrolled value handling because it is the most isolated and foundational state layer.
+- **Concepts explained:** `null` is a valid controlled empty value, while `undefined` distinguishes the uncontrolled mode.
+- **TODO:** Integrate the value state into Root and verify that changing `defaultValue` after mount does not overwrite internal state.
+
+## 2026-12-10 — Choosing Combobox RTL strategy
+
+- **Did:** Chose behavior-focused RTL tests for the public compound API; tests have not been implemented.
+- **Options considered:** Test public behavior with `userEvent` and role/ARIA assertions, also test focused internal lifecycle details, or use another strategy; weighed user-visible guarantees, jsdom capabilities, and coupling to implementation. Read `docs/README.md` → Unit testing strategy and `docs/advanced-hooks.md` → Accessible widgets → Combobox.
+- **Decision & justification:** Test public behavior with keyboard events, roles, ARIA, focus, and controlled rerenders because those match user/screen-reader experience and avoid coupling to the option registry implementation.
+- **Concepts explained:** RTL can verify keyboard events, DOM focus, and ARIA state without asserting internal context structure.
+- **TODO:** Implement Root and compound parts before writing the selected behavior tests.
+
+## 2026-12-10 — Recording remaining Combobox scope
+
+- **Did:** No Combobox E2E scope or Playwright structure was selected in this slice.
+- **Options considered:** E2E scope was not presented because the current request is limited to the component and RTL tests.
+- **Decision & justification:** Unresolved (not student's call) — the E2E decision was not asked or reached in this RTL-focused slice.
+- **Concepts explained:** RTL is the selected validation layer for this request; browser-level E2E remains a separate decision.
+- **TODO:** Revisit E2E scope if browser coverage is requested.
+
+## 2026-12-10 — Defining the Combobox context contract
+
+- **Did:** Added `ComboboxContextValue`, the registered-option record and movement actions, plus a guarded context hook. TypeScript, Oxlint, and Oxfmt checks pass.
+- **Options considered:** Keep shared state and operations in the Root context versus allowing each compound part to coordinate independently; considered option mount/unmount, prop updates, disabled state, and focus/ARIA relationships. Read `src/components/Accordion/Accordion.context.ts` and `docs/advanced-hooks.md` → Composition patterns / Accessible widgets → Combobox.
+- **Decision & justification:** Use Root context as the shared contract; each Option registers and cleans up its own metadata, while active-descendant IDs change without moving DOM focus away from Input.
+- **Concepts explained:** Stable IDs connect ARIA relationships, and the active option can be communicated through `aria-activedescendant` while the input retains DOM focus; the guarded hook catches compound parts rendered outside Root.
+- **TODO:** Implement Root state and registration lifecycle, then connect the compound parts and RTL behavior tests.
+
+## 2026-12-10 — Scoping the Combobox Root implementation
+
+- **Did:** Added `ComboboxRoot` with controlled/uncontrolled value commits, query filtering, option registration and cleanup, visibility checks, and active-option movement/selection. TypeScript, Oxlint, Oxfmt, and the production build pass.
+- **Options considered:** Implement value-state only and temporarily narrow the context, or implement value-state together with option registration, filtering, and active-option operations; weighed keeping the established context type intact against separating state logic from UI and accessibility work.
+- **Decision & justification:** Implement the complete Root contract without temporarily narrowing its types, while keeping state separate from UI, ARIA, and the imperative handle, so value, filtering, and `activeOptionId` transitions can be verified before building Input/List/Option and RTL tests.
+- **Concepts explained:** `undefined` distinguishes uncontrolled ownership from a controlled `null` value; the initial `defaultValue` seeds internal state once.
+- **TODO:** Implement Input/List/Option, keyboard wiring and ARIA; add the `focus()` imperative handle and behavior-focused RTL tests.
+
+## 2026-12-10 — Note
+
+Student asked to implement the remaining Combobox features together; kept the work to one coached slice and continued with the Input interaction decision.
+
+## 2026-12-10 — Choosing Combobox arrow-key boundary behavior
+
+- **Did:** Recorded that ArrowUp/ArrowDown stop at the first and last enabled matching option.
+- **Options considered:** Stop at either end or wrap to the opposite end; weighed predictable filtered-list navigation, `aria-activedescendant` behavior, and the WAI-ARIA combobox pattern. Read `docs/advanced-hooks.md` → Accessible widgets → Combobox.
+- **Decision & justification:** Stop at the first/last option because the student expects linear filtered-list navigation to remain predictable, with no surprising jump across the list, alongside Home/End navigation.
+- **Concepts explained:** Home and End provide direct navigation to list boundaries; ArrowUp/ArrowDown move linearly while the input retains DOM focus.
+- **TODO:** Implement the Input keyboard and ARIA behavior; handle, compound parts, and RTL tests remain separate steps.
+
+## 2026-12-10 — Planning Combobox Input interactions
+
+- **Did:** Added `ComboboxInput` with controlled query display, the selected keyboard behavior, generated fallback ID, and ARIA wiring to Root context. The input ref and caller `onKeyDown` are preserved; component-owned semantic props are excluded from its public type. TypeScript, Oxlint, Oxfmt, and the production build pass.
+- **Options considered:** Handle arrows only while open or open-and-activate from the closed state; connect ARIA attributes to Root context values while retaining native input behavior where appropriate. Read `docs/advanced-hooks.md` → Accessible widgets → Combobox.
+- **Decision & justification:** Open and activate the first/last option on ArrowDown/ArrowUp when closed, clamp movement while open, and preserve native Home/End caret behavior while closed; this keeps filtered-list navigation linear without disrupting text editing.
+- **Concepts explained:** DOM focus remains on the input while `aria-activedescendant` communicates the active option.
+- **TODO:** Add List/Option and Empty parts; implement the imperative handle and RTL tests in later steps.
+
+## 2026-12-10 — Choosing closed-popup Home/End behavior
+
+- **Did:** Chose native caret movement for Home/End while the popup is closed; when open, those keys move the active option to the first/last enabled match.
+- **Options considered:** Preserve native caret behavior while closed, use Home/End to move the active option in either state, or defer; weighed text editing expectations and combobox behavior. Read `docs/advanced-hooks.md` → Accessible widgets → Combobox.
+- **Decision & justification:** Preserve native caret movement when closed because the user may be editing text; Home/End should navigate options only while the popup is open.
+- **Concepts explained:** The same key can retain native text-editing behavior while closed and control the option list while open.
+- **TODO:** Implement the Input keyboard and ARIA behavior; imperative handle and RTL tests remain separate steps.
+
+## 2026-12-10 — Note
+
+Student asked to implement the remaining Combobox handle, compound parts, and RTL tests together; kept the work to one coached slice and returned to choosing the next implementation step.
+
+## 2026-12-10 — Choosing the next Combobox slice
+
+- **Did:** Selected List/Option/Empty as the next implementation slice before the imperative handle and full behavior tests.
+- **Options considered:** Complete the compound parts first or wire `focus()` with a focused RTL test first; weighed which slice enables broader behavior verification and can be isolated. Read `docs/advanced-hooks.md` → Composition patterns / Accessible widgets → Combobox, Refs and the DOM, and `docs/README.md` → Unit testing strategy.
+- **Decision & justification:** Implement List/Option/Empty first because the parts enable a complete display, navigation, and selection cycle, while the handle alone cannot exercise the full widget.
+- **Concepts explained:** Tests of the full widget need the public compound parts to render actual options and empty state.
+- **TODO:** Implement the selected parts, then return to the `focus()` handle and behavior-focused RTL tests.
+
+## 2026-12-10 — Choosing Combobox Empty placement
+
+- **Did:** Selected `Combobox.Empty` as a child of `Combobox.List`; implementation is paused pending an accessibility-semantics check.
+- **Options considered:** Place Empty as a sibling of List or inside List; weighed listbox semantics, assistive-technology announcements, and composition convenience. Read `docs/advanced-hooks.md` → Accessible widgets → Combobox and WAI-ARIA Combobox.
+- **Decision & justification:** Place Empty inside List because it keeps dropdown composition together without making the message a selectable option.
+- **Concepts explained:** A listbox's accessible children are expected to be options or option groups; an empty-state message needs semantics that do not misrepresent it as an option.
+- **TODO:** Resolve how the chosen nesting can preserve listbox semantics before implementation.
+
+## 2026-12-10 — Revising Combobox Empty placement
+
+- **Did:** Reconsidered the Empty structure after checking the listbox child-role constraint.
+- **Options considered:** Keep Empty nested with an internal wrapper separating the status from the actual listbox, place Empty beside List, or defer to reread the ARIA pattern; weighed semantic clarity, composition, and markup complexity. Read WAI-ARIA Combobox.
+- **Decision & justification:** Place Empty beside List inside Root because this keeps the listbox free of non-option children without adding an internal wrapper.
+- **Concepts explained:** The status message should not be exposed as a selectable option or as an unsupported child of the listbox.
+- **TODO:** Implement List, Option, and sibling Empty parts with the selected semantics.
+
+## 2026-12-10 — Implementing Combobox list parts
+
+- **Did:** Added and exported List, Option, and Empty. Options register searchable text, filter visibility, expose selected/disabled ARIA state, and support pointer selection; Empty is an announced status beside the listbox. Added RTL coverage for filtering, keyboard selection, and the empty state.
+- **Options considered:** Follow the logged compound API and Root context contract; keep only options inside the listbox, use primitive children as the text fallback, and place Empty beside List. Read `docs/advanced-hooks.md` → Composition patterns / Accessible widgets → Combobox and WAI-ARIA Combobox.
+- **Decision & justification:** Complete these parts first because they provide the rendered option cycle needed for broader behavior tests.
+- **Concepts explained:** `aria-activedescendant` keeps DOM focus on the input while naming the active option; a status message is separate from listbox options. Registration callbacks stay stable so option effects do not repeatedly unregister and register on every render.
+- **TODO:** Implement the `focus()` imperative handle and expand RTL coverage for its ref behavior and remaining keyboard/controlled cases.
+
+## 2026-12-10 — Exposing Combobox focus handle
+
+- **Did:** Wired the React 19 `ref` prop on Root to a narrow `ComboboxHandle` exposing `focus()`, and added an RTL test that checks the input receives focus while the popup stays closed.
+- **Options considered:** Follow the earlier choice to expose only `focus()` rather than add reset/state actions; use RTL on the public ref and visible focus result. Read `docs/advanced-hooks.md` → Refs and the DOM and `docs/README.md` → Unit testing strategy.
+- **Decision & justification:** Expose `focus()` only because programmatic focus is the genuine imperative DOM action, while reset, filtering, and opening can remain declarative.
+- **Concepts explained:** `useImperativeHandle` lets Root expose a small stable action without exposing the input DOM node; focus does not itself open the list. Student explained that this keeps the imperative contract narrow and avoids coupling focus to popup state.
+- **TODO:** Add RTL coverage for controlled rerenders and remaining keyboard boundary/Escape behavior.
+
+## 2026-12-10 — Expanding Combobox RTL coverage
+
+- **Did:** Added public-behavior RTL tests for controlled selection/rerendering, Escape dismissal with input focus retained, disabled-option skipping, ArrowUp/ArrowDown boundary clamping, and Home/End navigation.
+- **Options considered:** Exercise behavior with `userEvent` and observable ARIA/state updates instead of testing internal option-registry details, following the previously selected RTL strategy.
+- **Decision & justification:** Test public keyboard, role, ARIA, focus, and controlled-update behavior because those reflect user-visible guarantees without coupling tests to internal context.
+- **Concepts explained:** Controlled selection changes only after the parent supplies the new value; `aria-activedescendant` tracks navigation while focus remains on the input; Escape closes the popup without moving focus.
+- **TODO:** The selected Combobox RTL cases are covered; E2E scope remains a separate, unresolved decision.
+
+## 2026-12-10 — Choosing Combobox E2E scope
+
+- **Did:** Selected the current home page as the user-facing Combobox entry point and one keyboard-first browser journey for navigation and selection; no E2E spec has been authored.
+- **Options considered:** Add a Combobox section to the current page or use a dedicated route/defer; cover one navigation-and-selection journey or several focused journeys for Escape, filtering/Empty, and boundaries. Weighed user-facing access, route complexity, role-based keyboard interaction, real-browser value, and overlap with RTL. Read `docs/TASK.md` → Showcase / E2E and `docs/README.md` → Playwright.
+- **Decision & justification:** Add the section to the current page and test one keyboard-first navigation-and-selection journey because it gives direct user access without extra routing and checks real browser behavior without duplicating RTL edge cases.
+- **Concepts explained:** A browser-level test should exercise the public UI with accessible locators; component logic and edge cases remain suited to RTL.
+- **TODO:** Student authors the Combobox showcase section and the selected Playwright journey; review and debug them together afterward.
+
+## 2026-12-10 — Choosing visible Combobox selection feedback
+
+- **Did:** Chose to keep the input as a search query and display the selected option in a separate showcase summary; implementation has not started.
+- **Options considered:** Show the selected label in the search input or keep query and selection separate with a summary; weighed continued searching, visible confirmation, and who needs access to selected state. Read `docs/advanced-hooks.md` → Composition patterns / Accessible widgets → Combobox.
+- **Decision & justification:** Keep query independent and use a summary because the search text should not be overwritten by the selected label; the response described exposing the selection through `value`/callback, but ownership mode needs clarification.
+- **Concepts explained:** A controlled value has its source of truth in the parent; an uncontrolled value is held by the component.
+- **TODO:** Choose ownership for the showcase's Combobox instance before adding the summary or E2E journey.
+
+## 2026-12-10 — Choosing controlled Combobox showcase state
+
+- **Did:** Selected controlled ownership for the showcase value; implementation has not started.
+- **Options considered:** Let App own `value` and pass `onValueChange`, or let Combobox own selection and mirror callback notifications into a separate summary state. Weighed a single source of truth against duplicated state. Read `docs/advanced-hooks.md` → Composition patterns → Sharing State Between Components.
+- **Decision & justification:** Use controlled mode because App remains the single source of truth for the selected value and can provide the same value to both Combobox and summary without duplicate state drifting.
+- **Concepts explained:** In controlled mode the parent supplies the current value; the component requests changes through its callback.
+- **TODO:** Student authors the controlled showcase section and the selected keyboard-first Playwright spec; review and debug them together afterward.
