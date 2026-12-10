@@ -337,3 +337,19 @@
 - **Decision & justification:** Use focused tests so each checks one invariant while sharing keyboard opening; a viewport/scroll failure stays distinct from Tab/Escape/focus-return failures.
 - **Concepts explained:** Focused browser tests help localize failures without dropping realistic keyboard interaction.
 - **TODO:** Student authors the focused Playwright specs and checks actual browser focus/scroll behavior.
+
+## 2026-12-10 — Writing focused Modal Playwright scenarios
+
+- **Did:** Added independent browser tests for keyboard opening, forward/backward Tab wrapping, Escape with focus return, and outside-pointer closing with focus return.
+- **Options considered:** Separate focused tests or one continuous end-to-end journey; weighed failure localization and setup simplicity against continuous flow coverage. Read `docs/README.md` → Playwright / Keyboard and `docs/TASK.md` → Feature 9.
+- **Decision & justification:** Use separate short tests because they localize failures faster and simplify debugging, while each test keeps its own realistic keyboard-first setup.
+- **Concepts explained:** Role-based dialog/combobox/button locators can express the accessible behavior independently of implementation details.
+- **TODO:** Run the focused suite against the production build and adjust only selectors or behavior that the browser verification disproves.
+
+## 2026-12-10 — Fixing outside-click focus restoration
+
+- **Did:** Updated Modal content cleanup to defer focus restoration until after the browser finishes the outside pointer event.
+- **Options considered:** Call `preventDefault()` in the outside-click hook or defer the Modal's focus restoration; weighed generic-hook side effects against preserving browser pointer behavior. Read `docs/advanced-hooks.md` → Refs and `docs/portals.md` → Portal Accessibility.
+- **Decision & justification:** Defer focus restoration in Modal cleanup, because it keeps `useOnClickOutside` reusable and gives the browser time to finish its pointer action before restoring focus to the trigger.
+- **Concepts explained:** Pointer default actions can move focus after React's unmount cleanup, so a delayed focus call can restore the intended keyboard position reliably.
+- **TODO:** Re-run the focused Playwright suite and confirm outside-click focus return in Chromium.

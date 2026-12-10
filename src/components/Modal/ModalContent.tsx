@@ -92,7 +92,11 @@ function useDialogFocus(
       const returnTarget = triggerRef.current ?? previousFocusRef.current;
 
       if (returnTarget?.isConnected) {
-        returnTarget.focus();
+        window.setTimeout(() => {
+          if (returnTarget.isConnected) {
+            returnTarget.focus();
+          }
+        }, 0);
       }
 
       triggerRef.current = null;
