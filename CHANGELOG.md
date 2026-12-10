@@ -353,3 +353,19 @@
 - **Decision & justification:** Defer focus restoration in Modal cleanup, because it keeps `useOnClickOutside` reusable and gives the browser time to finish its pointer action before restoring focus to the trigger.
 - **Concepts explained:** Pointer default actions can move focus after React's unmount cleanup, so a delayed focus call can restore the intended keyboard position reliably.
 - **TODO:** Re-run the focused Playwright suite and confirm outside-click focus return in Chromium.
+
+## 2026-12-10 — Defining the useMediaQuery API
+
+- **Did:** Chose the public API, environment boundary, and RTL testing approach.
+- **Options considered:** Return a boolean or `MediaQueryList`; support browser-only use or an SSR-safe environment; test with `renderHook` and a mocked `matchMedia` or through a consuming component. Weighed consumer needs, target runtime, and direct hook/lifecycle coverage. Read `docs/advanced-hooks.md` → custom hooks / `useSyncExternalStore` and `docs/README.md` → Custom-hook boundaries / Unit testing strategy.
+- **Decision & justification:** Return a boolean because consumers usually need whether the media query matches, not the raw `MediaQueryList`; target the browser because this is a client-side Vite app; use `renderHook` with mocked `matchMedia` to test the boolean, query changes, and listener lifecycle directly.
+- **Concepts explained:** A custom hook can expose a small consumer-facing value while encapsulating subscription mechanics.
+- **TODO:** First-render behavior and subscription lifecycle are recorded below.
+
+## 2026-12-10 — Defining useMediaQuery subscription behavior
+
+- **Did:** Implemented `useMediaQuery(query): boolean` with `useSyncExternalStore`; added RTL tests for the initial match, change events, query replacement, and listener cleanup.
+- **Options considered:** Read the current `matchMedia(query).matches` synchronously or return `false` until an effect synchronizes; weighed first-render accuracy against effect-driven synchronization. Read `docs/advanced-hooks.md` → custom hooks / `useSyncExternalStore`.
+- **Decision & justification:** Read the current match synchronously and use `useSyncExternalStore` for snapshot/subscription lifecycle, because the browser exposes `matchMedia` before subscription and this avoids an extra render or UI flash.
+- **Concepts explained:** `useSyncExternalStore` coordinates reading a current snapshot with subscribing to updates and replacing the subscription when its inputs change.
+- **TODO:** The new hook tests, build/type-check, lint, and formatting checks pass. The full unit suite still fails on the Modal outside-click focus-restoration assertion; that test also fails when run alone.
