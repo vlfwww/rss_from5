@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 
-const triggerName = 'Открыть длинный диалог';
-const dialogName = 'Условия и параметры сессии';
+const triggerName = 'Open long dialog';
+const dialogName = 'Session terms and parameters';
 
 async function openWithKeyboard(page: Page) {
   const trigger = page.getByRole('button', { name: triggerName });
@@ -20,14 +20,14 @@ test.beforeEach(async ({ page }) => {
 test('opens from the keyboard and focuses the first dialog control', async ({ page }) => {
   await openWithKeyboard(page);
 
-  await expect(page.getByRole('combobox', { name: /Режим проверки/iu })).toBeFocused();
+  await expect(page.getByRole('combobox', { name: /Verification mode/iu })).toBeFocused();
 });
 
 test('wraps Tab and Shift+Tab between the first and last dialog controls', async ({ page }) => {
   await openWithKeyboard(page);
 
-  const select = page.getByRole('combobox', { name: /Режим проверки/iu });
-  const closeButton = page.getByRole('button', { name: 'Закрыть' });
+  const select = page.getByRole('combobox', { name: /Verification mode/iu });
+  const closeButton = page.getByRole('button', { name: 'Close' });
 
   await expect(select).toBeFocused();
   await page.keyboard.press('Shift+Tab');

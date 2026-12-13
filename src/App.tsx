@@ -47,48 +47,48 @@ function SessionInformation() {
   return (
     <>
       <p>
-        Перед началом сессии проверьте выбранные параметры и убедитесь, что они соответствуют
-        текущей задаче. Эти настройки можно просмотреть до подтверждения.
+        Before starting the session, review the selected parameters and make sure they match the
+        current task. These settings can be reviewed before confirmation.
       </p>
       <p>
-        Стандартный режим подходит для обычной работы и сохраняет привычный порядок взаимодействия.
-        Для более сложных задач можно выбрать расширенный режим проверки.
+        Standard mode is suitable for everyday work and preserves the familiar interaction order.
+        For more complex tasks, you can choose extended verification mode.
       </p>
       <p>
-        Изменения параметров действуют только в рамках этой демонстрации. Закрытие окна возвращает
-        вас к кнопке, которая открыла диалог.
+        Parameter changes apply only within this demonstration. Closing the window returns you to
+        the button that opened the dialog.
       </p>
       <p>
-        Если содержимое не помещается по высоте, диалог ограничивает размер и прокручивает
-        внутреннюю область, не выводя действия за пределы окна просмотра.
+        If the content does not fit by height, the dialog limits its size and scrolls the internal
+        area without moving actions beyond the viewport.
       </p>
       <p>
-        Клавиатурная навигация остаётся внутри диалога. Используйте Tab и Shift+Tab для перехода
-        между доступными элементами, а Escape — чтобы закрыть окно.
+        Keyboard navigation stays inside the dialog. Use Tab and Shift+Tab to move between
+        accessible elements, and Escape to close the window.
       </p>
       <p>
-        Перед подтверждением проверьте, что выбранная команда соответствует ожидаемому результату.
-        Если условия изменились, вернитесь к настройкам и выберите подходящий режим.
+        Before confirming, check that the selected command matches the expected result. If the
+        conditions have changed, return to the settings and choose an appropriate mode.
       </p>
       <p>
-        Для длинных сессий сохраняйте промежуточные результаты и регулярно проверяйте состояние
-        работы. Это поможет продолжить процесс после перерыва без повторения уже выполненных шагов.
+        For long sessions, save intermediate results and regularly check the work status. This helps
+        you continue after an interruption without repeating completed steps.
       </p>
       <p>
-        Если появится предупреждение, прочитайте его полностью и проверьте связанные параметры. Не
-        закрывайте сообщение до тех пор, пока не станет понятно, требуется ли действие.
+        If a warning appears, read it fully and check the related parameters. Do not close the
+        message until you know whether action is required.
       </p>
       <p>
-        После завершения можно вернуться к этой странице и открыть диалог повторно. Демонстрация
-        показывает, как портал сохраняет компонент в React-дереве, хотя окно находится отдельно.
+        After completion, you can return to this page and open the dialog again. The demonstration
+        shows how a portal keeps the component in the React tree even though the window is separate.
       </p>
       <p>
-        Окно ограничивает высоту относительно текущего viewport. При изменении размера окна
-        доступное пространство пересчитывается, а содержимое остаётся доступным для прокрутки.
+        The window limits its height relative to the current viewport. When the window is resized,
+        the available space is recalculated and the content remains scrollable.
       </p>
       <p>
-        Элементы управления намеренно размещены после длинного текста. Используйте клавиатуру, чтобы
-        убедиться, что Tab-цикл не уходит на элементы страницы за диалогом.
+        Controls are intentionally placed after the long text. Use the keyboard to make sure the Tab
+        cycle does not move to page elements behind the dialog.
       </p>
     </>
   );
@@ -97,17 +97,17 @@ function SessionInformation() {
 function SessionOptions() {
   return (
     <fieldset>
-      <legend>Параметры</legend>
+      <legend>Parameters</legend>
       <label>
-        Режим проверки
+        Verification mode
         <select defaultValue="standard">
-          <option value="standard">Стандартный</option>
-          <option value="extended">Расширенный</option>
+          <option value="standard">Standard</option>
+          <option value="extended">Extended</option>
         </select>
       </label>
       <label className="modal__checkbox">
         <input type="checkbox" defaultChecked />
-        Проверить параметры перед началом
+        Verify parameters before starting
       </label>
     </fieldset>
   );
@@ -119,12 +119,12 @@ function ModalShowcase() {
       <h2 id="modal-showcase-heading">Modal dialog</h2>
       <p>Open the session parameters and explore the dialog with the keyboard.</p>
       <Modal.Root>
-        <Modal.Trigger className="modal__trigger">Открыть длинный диалог</Modal.Trigger>
+        <Modal.Trigger className="modal__trigger">Open long dialog</Modal.Trigger>
         <Modal.Content className="modal__content">
-          <Modal.Title className="modal__title">Условия и параметры сессии</Modal.Title>
+          <Modal.Title className="modal__title">Session terms and parameters</Modal.Title>
           <SessionInformation />
           <SessionOptions />
-          <Modal.Close className="modal__close">Закрыть</Modal.Close>
+          <Modal.Close className="modal__close">Close</Modal.Close>
         </Modal.Content>
       </Modal.Root>
     </section>

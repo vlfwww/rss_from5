@@ -26,7 +26,7 @@ it('renders the page overview and modal showcase trigger', () => {
     screen.getByRole('heading', { name: 'UI Patterns & Advanced Hooks Showcase' }),
   ).toBeInTheDocument();
   expect(screen.getByText(/responsive filtering over large datasets/iu)).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Открыть длинный диалог' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Open long dialog' })).toBeInTheDocument();
 });
 
 it('shows the first Accordion topic and allows comparing multiple topics', async () => {

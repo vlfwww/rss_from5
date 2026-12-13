@@ -857,3 +857,11 @@ Student asked to implement the remaining Combobox handle, compound parts, and RT
 - **Decision & justification:** Deploy from the branch CI workflow because "Деплой идёт напрямую в CI самой ветки без правок `main` и без ненадежного триггера `workflow_run`."
 - **Concepts explained:** A deployment job with `needs: [check, e2e]` runs only after every required CI job succeeds; job-level Pages permissions and `deploy-pages` provide the deployment identity and wait for the final status.
 - **TODO:** Commit, push the branch, and wait for the CI deployment job to finish.
+
+## 2026-12-13 — Translating the modal UI to English
+
+- **Did:** Replaced the Russian modal showcase text with English UI text and updated the matching unit/E2E selectors.
+- **Options considered:** Translate only the visible modal copy or translate every Russian string in the project; chose the complete visible UI translation because the request explicitly covers all text shown in the screenshots.
+- **Decision & justification:** Translate all Russian modal UI text to English, as requested, while keeping the component behavior unchanged.
+- **Concepts explained:** Accessible names are user-visible text, so changing labels requires updating tests that locate controls by role and name.
+- **TODO:** None — targeted unit and E2E checks, lint, and formatting passed.
