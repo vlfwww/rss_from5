@@ -617,3 +617,27 @@ Student asked to implement the remaining Combobox handle, compound parts, and RT
 - **Decision & justification:** Student chose `useDeferredValue` — "значение запроса уже готово на входе и важнее декларативно отложить пересчёт тяжёлого списка без обёртывания сеттера, берём useDeferredValue".
 - **Concepts explained:** `useDeferredValue` is useful when query state already exists and an expensive derived view can use a lower-priority value while the input stays immediate.
 - **TODO:** Apply the deferred query to Combobox filtering and add a public behavior test for immediate input plus responsive filtering.
+
+## 2026-12-13 — Choosing showcase composition
+
+- **Did:** Selected how Accordion, Combobox, the responsive filtered list, and custom hooks will be presented; implementation has not started.
+- **Options considered:** Separate demonstrations (Accordion overview, standalone Combobox, and a separately stateful filtered list) or one search flow connecting Combobox input to a filtered list; for `useMediaQuery`, show breakpoint status or adapt the list. Weighed clarity, query-state ownership, distinct component behavior, and meaningful hook usage. Read `docs/TASK.md` → Features 4–7 and `docs/advanced-hooks.md` → Concurrent features / Composition patterns.
+- **Decision & justification:** "Раздельные демонстрации сохраняют чёткое владение состоянием запроса внутри фильтруемого списка с useDeferredValue, не смешивая его с controlled-выбором Combobox и пояснениями в Accordion, а адаптация представления списка через useMediaQuery делает поведение хука наглядным и практически осмысленным в реальном интерфейсе."
+- **Concepts explained:** Keep the list's query state separate from the Combobox's controlled selected value; use `useMediaQuery` to change list presentation.
+- **TODO:** Student sketches the list content and responsive presentation before implementing the showcase in small slices; review each slice together.
+
+## 2026-12-13 — Choosing filtered-list content and layout
+
+- **Did:** Defined the filtered-list content and its responsive presentation; implementation has not started.
+- **Options considered:** List component/hook demonstrations or practical UI scenarios; match query against searchable item fields. For responsive behavior, change the column count or adjust row density/detail. Weighed readability on narrow screens and preserving useful information while filtering. Read `docs/TASK.md` → Features 5 and 7 and `docs/advanced-hooks.md` → Concurrent features.
+- **Decision & justification:** Use practical UI scenarios with searchable titles, categories, and descriptions, and change the layout from multiple columns to one compact column on narrow screens, because "на узком экране переход в одну колонку сразу избавляет карточки от тесных столбцов и лишних переносов, сохраняя читаемость при фильтрации".
+- **Concepts explained:** Query matching across item fields makes the list searchable by more than just its heading; `useMediaQuery` can adapt presentation without coupling it to the Combobox selection.
+- **TODO:** Implement in small slices; the first slice is the page overview and Accordion section.
+
+## 2026-12-13 — Planning showcase state and list scale
+
+- **Did:** Defined the showcase section/state boundaries and selected an expanded scenario catalog; implementation has not started.
+- **Options considered:** Keep a curated list of 8–12 records or use a deterministic expanded catalog of meaningful scenario combinations; weighed maintainability against demonstrating deferred filtering at realistic scale. Read `docs/advanced-hooks.md` → Concurrent features.
+- **Decision & justification:** Keep Accordion expansion in Accordion; keep Combobox selected value in App and its query internal; let the filtered-list component own its query, deferred value, and responsive presentation. Use a catalog with hundreds of meaningful scenario combinations because "Расширенный каталог на сотни записей создаёт достаточную вычислительную нагрузку при фильтрации и рендере, чтобы `useDeferredValue` реально разгружал ввод: строка поиска и фокус обновляются мгновенно, а пересчёт и перерисовка большого списка откладываются и становятся заметными в работе, тогда как на десятке элементов всё и так отрабатывает мгновенно."
+- **Concepts explained:** Separate state ownership prevents the list filter from being coupled to Combobox selection; keep the controlled selected value distinct from Combobox's internal query.
+- **TODO:** Implement the page overview and Accordion section first; Proceed to Combobox and the filtered-list component.
