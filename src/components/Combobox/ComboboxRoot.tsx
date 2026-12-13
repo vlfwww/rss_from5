@@ -1,4 +1,4 @@
-import { useCallback, useId, useImperativeHandle, useRef, useState } from 'react';
+import { useCallback, useDeferredValue, useId, useImperativeHandle, useRef, useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import { ComboboxContext } from './Combobox.context';
 import type {
@@ -177,8 +177,10 @@ export function ComboboxRoot({ ref: rootRef, ...props }: ComboboxRootProps) {
     setActiveOptionId,
   );
   const { query, onQueryChange } = useComboboxQueryState(setActiveOptionId);
+  const deferredQuery = useDeferredValue(query);
+  const isQueryPending = deferredQuery !== query;
   const { options, hasVisibleOptions, isOptionVisible, registerOption } = useComboboxOptionRegistry(
-    query,
+    deferredQuery,
     setActiveOptionId,
   );
   const inputRef = useRef<HTMLInputElement>(null);
@@ -192,7 +194,7 @@ export function ComboboxRoot({ ref: rootRef, ...props }: ComboboxRootProps) {
   );
   const { moveActiveOption, selectActiveOption } = useComboboxActiveOption(
     options,
-    query,
+    deferredQuery,
     activeOptionId,
     setActiveOptionId,
     selectOption,
@@ -202,6 +204,7 @@ export function ComboboxRoot({ ref: rootRef, ...props }: ComboboxRootProps) {
     disabled: props.disabled ?? false,
     selectedValue,
     query,
+    isQueryPending,
     hasVisibleOptions,
     inputRef,
     listId,

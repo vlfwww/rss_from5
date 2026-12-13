@@ -609,3 +609,11 @@ Student asked to implement the remaining Combobox handle, compound parts, and RT
 - **Decision & justification:** Use controlled mode because App remains the single source of truth for the selected value and can provide the same value to both Combobox and summary without duplicate state drifting.
 - **Concepts explained:** In controlled mode the parent supplies the current value; the component requests changes through its callback.
 - **TODO:** Student authors the controlled showcase section and the selected keyboard-first Playwright spec; review and debug them together afterward.
+
+## 2026-12-13 — Choosing deferred filtering
+
+- **Did:** Selected the concurrent-hook strategy for filtering before implementation.
+- **Options considered:** `useDeferredValue` and `useTransition`; weighed who owns the input update, which UI should stay immediate, pending-state handling, and the relevant `docs/advanced-hooks.md` → Concurrent features reading.
+- **Decision & justification:** Student chose `useDeferredValue` — "значение запроса уже готово на входе и важнее декларативно отложить пересчёт тяжёлого списка без обёртывания сеттера, берём useDeferredValue".
+- **Concepts explained:** `useDeferredValue` is useful when query state already exists and an expensive derived view can use a lower-priority value while the input stays immediate.
+- **TODO:** Apply the deferred query to Combobox filtering and add a public behavior test for immediate input plus responsive filtering.

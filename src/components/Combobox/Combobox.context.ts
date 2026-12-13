@@ -17,6 +17,7 @@ export interface ComboboxContextValue {
   disabled: boolean;
   selectedValue: ComboboxValue | null;
   query: string;
+  isQueryPending: boolean;
   hasVisibleOptions: boolean;
   inputRef: RefObject<HTMLInputElement | null>;
   listId: string;

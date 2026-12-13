@@ -1,6 +1,6 @@
 import { createRef } from 'react';
 import type { ComboboxHandle } from './Combobox.types';
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Combobox } from './Combobox';
 
@@ -54,6 +54,33 @@ it('filters registered options and selects the active option with the keyboard',
 
   expect(onValueChange).toHaveBeenCalledWith('blue');
   expect(screen.getByText('Blue')).toHaveAttribute('aria-selected', 'true');
+});
+
+it('keeps the input query responsive while deferred filtering catches up', async () => {
+  const user = userEvent.setup();
+
+  render(
+    <Combobox.Root>
+      <Combobox.Input aria-label="Color" />
+      <Combobox.List aria-label="Suggestions">
+        {Array.from({ length: 40 }, (_, index) => (
+          <Combobox.Option key={index} value={`color-${index}`}>
+            {index === 12 ? 'Blue' : `Color ${index}`}
+          </Combobox.Option>
+        ))}
+      </Combobox.List>
+      <Combobox.Empty>No matching colors</Combobox.Empty>
+    </Combobox.Root>,
+  );
+
+  const input = screen.getByRole('combobox', { name: 'Color' });
+  await user.type(input, 'bl');
+
+  expect(input).toHaveValue('bl');
+  const list = document.querySelector<HTMLElement>('[role="listbox"]');
+  expect(list).not.toBeNull();
+  await waitFor(() => expect(screen.getByRole('option', { name: 'Blue' })).toBeVisible());
+  expect(list).toHaveAttribute('aria-busy', 'false');
 });
 
 it('announces the empty state when filtering finds no options', async () => {
