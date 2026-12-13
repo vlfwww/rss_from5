@@ -8,6 +8,7 @@ import { Combobox } from './components/Combobox';
 import type { ComboboxValue } from './components/Combobox/Combobox.types';
 import { FilteredList } from './components/FilteredList/FilteredList';
 import { scenarioCatalog } from './components/FilteredList/catalog';
+import './App.css';
 
 const patternExplanations = [
   {
@@ -114,16 +115,16 @@ function SessionOptions() {
 
 function ModalShowcase() {
   return (
-    <section aria-labelledby="modal-showcase-heading">
+    <section className="showcase__section" aria-labelledby="modal-showcase-heading">
       <h2 id="modal-showcase-heading">Modal dialog</h2>
       <p>Open the session parameters and explore the dialog with the keyboard.</p>
       <Modal.Root>
-        <Modal.Trigger>Открыть длинный диалог</Modal.Trigger>
-        <Modal.Content>
-          <Modal.Title>Условия и параметры сессии</Modal.Title>
+        <Modal.Trigger className="modal__trigger">Открыть длинный диалог</Modal.Trigger>
+        <Modal.Content className="modal__content">
+          <Modal.Title className="modal__title">Условия и параметры сессии</Modal.Title>
           <SessionInformation />
           <SessionOptions />
-          <Modal.Close>Закрыть</Modal.Close>
+          <Modal.Close className="modal__close">Закрыть</Modal.Close>
         </Modal.Content>
       </Modal.Root>
     </section>
@@ -132,17 +133,17 @@ function ModalShowcase() {
 
 function AccordionShowcase() {
   return (
-    <section aria-labelledby="patterns-heading">
+    <section className="showcase__section" aria-labelledby="patterns-heading">
       <h2 id="patterns-heading">Patterns behind the components</h2>
       <p>
         Explore the composition and accessibility ideas shared by the widgets in this kit. Open
         multiple topics to compare them.
       </p>
-      <Accordion defaultValue={['composition']}>
+      <Accordion className="accordion" defaultValue={['composition']}>
         {patternExplanations.map(({ value, title, description }) => (
-          <AccordionItem key={value} value={value}>
-            <AccordionTrigger>{title}</AccordionTrigger>
-            <AccordionPanel>
+          <AccordionItem className="accordion__item" key={value} value={value}>
+            <AccordionTrigger className="accordion__trigger">{title}</AccordionTrigger>
+            <AccordionPanel className="accordion__panel">
               <p>{description}</p>
             </AccordionPanel>
           </AccordionItem>
@@ -156,21 +157,27 @@ function ComboboxShowcase({ selectedValue, onValueChange }: ComboboxShowcaseProp
   const selectedColor = colorOptions.find((option) => option.value === selectedValue);
 
   return (
-    <section aria-labelledby="combobox-heading">
+    <section className="showcase__section" aria-labelledby="combobox-heading">
       <h2 id="combobox-heading">Keyboard-first color selection</h2>
       <p>Search the palette and use the arrow keys to select a color.</p>
-      <Combobox.Root value={selectedValue} onValueChange={onValueChange}>
-        <Combobox.Input aria-label="Search colors" placeholder="Type a color name" />
-        <Combobox.List aria-label="Color options">
-          {colorOptions.map(({ value, label }) => (
-            <Combobox.Option key={value} value={value}>
-              {label}
-            </Combobox.Option>
-          ))}
-        </Combobox.List>
-        <Combobox.Empty>No matching colors</Combobox.Empty>
-      </Combobox.Root>
-      <output>
+      <div className="combobox">
+        <Combobox.Root value={selectedValue} onValueChange={onValueChange}>
+          <Combobox.Input
+            className="combobox__input"
+            aria-label="Search colors"
+            placeholder="Type a color name"
+          />
+          <Combobox.List className="combobox__list" aria-label="Color options">
+            {colorOptions.map(({ value, label }) => (
+              <Combobox.Option className="combobox__option" key={value} value={value}>
+                {label}
+              </Combobox.Option>
+            ))}
+          </Combobox.List>
+          <Combobox.Empty className="combobox__empty">No matching colors</Combobox.Empty>
+        </Combobox.Root>
+      </div>
+      <output className="combobox__output">
         <span
           aria-hidden="true"
           style={{
@@ -193,13 +200,15 @@ export function App() {
   const [selectedColor, setSelectedColor] = useState<ComboboxValue | null>('ocean-blue');
 
   return (
-    <main>
-      <h1>UI Patterns &amp; Advanced Hooks Showcase</h1>
-      <p>
-        An interactive showcase of accessible compound components and modern React hooks, covering
-        modal focus management, keyboard-first selection, and responsive filtering over large
-        datasets.
-      </p>
+    <main className="showcase">
+      <header className="showcase__hero">
+        <h1>UI Patterns &amp; Advanced Hooks Showcase</h1>
+        <p>
+          An interactive showcase of accessible compound components and modern React hooks, covering
+          modal focus management, keyboard-first selection, and responsive filtering over large
+          datasets.
+        </p>
+      </header>
       <AccordionShowcase />
       <ComboboxShowcase selectedValue={selectedColor} onValueChange={setSelectedColor} />
       <FilteredList items={scenarioCatalog} />

@@ -1,6 +1,7 @@
 import { useDeferredValue, useState } from 'react';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import type { ScenarioCatalogItem } from './catalog';
+import './FilteredList.css';
 
 interface FilteredListProps {
   items: readonly ScenarioCatalogItem[];
@@ -28,31 +29,32 @@ export function FilteredList({ items }: FilteredListProps) {
       : `${resultCount} ${resultCount === 1 ? 'result' : 'results'}`;
 
   return (
-    <section aria-labelledby="filtered-list-heading">
+    <section className="showcase__section" aria-labelledby="filtered-list-heading">
       <h2 id="filtered-list-heading">Responsive scenario filtering</h2>
       <p>Search a large scenario catalog. The query stays immediate while filtering is deferred.</p>
-      <label>
+      <label className="filtered-list__label">
         Filter scenarios
-        <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} />
+        <input
+          className="filtered-list__input"
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
       </label>
-      <output aria-live="polite">{statusText}</output>
+      <output className="filtered-list__status" aria-live="polite">
+        {statusText}
+      </output>
       <ul
+        className="filtered-list__list"
         aria-busy={isPending}
         data-layout={isWide ? 'wide' : 'compact'}
-        style={{
-          display: 'grid',
-          gridTemplateColumns: isWide ? 'repeat(3, minmax(0, 1fr))' : '1fr',
-          gap: '1rem',
-          listStyle: 'none',
-          padding: 0,
-        }}
       >
         {filteredItems.map((item) => (
           <li key={item.id}>
-            <article>
+            <article className="filtered-list__card">
               <h3>{item.title}</h3>
-              <p>{item.category}</p>
-              <p>{item.description}</p>
+              <p className="filtered-list__category">{item.category}</p>
+              <p className="filtered-list__description">{item.description}</p>
             </article>
           </li>
         ))}

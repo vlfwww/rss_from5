@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { AccordionContext } from './Accordion.context';
 import type { AccordionProps, AccordionValue } from './Accordion.types';
+import './Accordion.css';
 
 export function Accordion(props: AccordionProps) {
   const rootRef = useRef<HTMLDivElement>(null);

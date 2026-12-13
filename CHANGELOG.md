@@ -737,3 +737,35 @@ Student asked to implement the remaining Combobox handle, compound parts, and RT
 - **Decision & justification:** Один связный keyboard-first сценарий сразу проверяет реалистичный путь «переход стрелками → активация Enter/Space → раскрытие панели» без лишнего дублирования шагов в нескольких тестах.
 - **Concepts explained:** A browser test should verify the public keyboard path and visible panel state through accessible roles, while RTL remains responsible for detailed component edge cases.
 - **TODO:** None for this browser-scenario slice.
+
+## 2026-12-13 — Choosing the showcase visual direction
+
+- **Did:** Chose the visual direction for the showcase redesign; implementation has not started.
+- **Options considered:** Clean modern, warm editorial, or bold creative; weighed readability, focus on component behavior, mobile adaptability, and visual density. Read `docs/TASK.md` → Feature 7 (Showcase page).
+- **Decision & justification:** Clean modern, because "светлый фон и ровные карточки обеспечивают максимальную читаемость, не отвлекают от поведения самих компонентов и органично сочетаются с адаптивной сеткой и синим акцентом палитры".
+- **Concepts explained:** A visual direction should establish the global palette, typography, spacing, card treatment, and responsive hierarchy before component-specific styling is added.
+- **TODO:** Decide the global CSS scope and layout details before implementing the showcase styling.
+
+## 2026-12-13 — Choosing the showcase layout and CSS organization
+
+- **Did:** Chose the stacked showcase layout and a hybrid CSS organization; implementation has not started.
+- **Options considered:** Stacked, dashboard, or editorial layout; global, component-local, or hybrid CSS scope. Weighed hierarchy, maintainability, duplication, and mobile behavior. Read `docs/TASK.md` → Feature 7 (Showcase page).
+- **Decision & justification:** Stacked layout with hybrid CSS, because "глобальные токены убирают дублирование цветов, отступов и типографики, а локальные стили держат разметку каждого виджета изолированной и простой в поддержке."
+- **Concepts explained:** Global tokens can define the shared visual language, while component-local CSS can own widget-specific structure and states.
+- **TODO:** Implement the shared visual tokens and stacked showcase styling, then add focused component-local styles.
+
+## 2026-12-13 — Styling the showcase
+
+- **Did:** Added a clean modern visual system with shared tokens, a stacked hero-and-section layout, responsive spacing, focus states, and component-local styling for Accordion, Combobox, FilteredList, and Modal. Replaced the FilteredList inline grid styles with CSS-driven layout and added semantic class hooks for the showcase.
+- **Options considered:** Applied the student's clean-modern direction, stacked layout, and hybrid CSS scope; kept component behavior and ARIA wiring unchanged.
+- **Decision & justification:** Apply the student's logged visual direction, layout, and CSS organization choices.
+- **Concepts explained:** Global CSS tokens establish the shared palette and spacing, while component-local styles own widget states such as expanded Accordion items, active Combobox options, responsive list layout, and Modal surface treatment.
+- **TODO:** Full `pnpm test` still has one existing Modal outside-pointer focus-timing failure; the modal behavior source was unchanged. Build, formatting, lint, App tests, and all 7 Playwright tests pass.
+
+## 2026-12-13 — Fixing outside-pointer focus timing in the Modal test
+
+- **Did:** Updated the outside-pointer Modal test to await asynchronous focus restoration with `waitFor`.
+- **Options considered:** `waitFor` versus fake timers; weighed whether the test should reflect real asynchronous DOM focus restoration and avoid complicating `userEvent`. Read `docs/README.md` → Unit testing strategy.
+- **Decision & justification:** Use `waitFor`, because "Жду реальное асинхронное возвращение фокуса в DOM без вмешательства в таймеры и усложнения `userEvent`."
+- **Concepts explained:** Modal focus restoration is scheduled asynchronously, so a synchronous focus assertion can race the deferred `setTimeout` cleanup.
+- **TODO:** None — targeted Modal test passed; formatting passed; lint passed with the existing `ComboboxRoot` max-lines warning.

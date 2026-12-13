@@ -1,6 +1,7 @@
 .modal-backdrop {
   align-items: center;
-  background-color: rgb(0 0 0 / 50%);
+  background-color: rgb(15 23 42 / 62%);
+  backdrop-filter: blur(0.35rem);
   display: flex;
   inset: 0;
   justify-content: center;
@@ -11,11 +12,84 @@
 }
 
 .modal-content {
-  background-color: white;
-  border-radius: 0.5rem;
+  background-color: #ffffff;
+  border: 1px solid rgb(255 255 255 / 70%);
+  border-radius: 1.1rem;
   box-sizing: border-box;
-  max-width: 36rem;
+  max-width: 40rem;
   outline: none;
-  padding: 1.5rem;
+  padding: clamp(1.25rem, 4vw, 2rem);
+  box-shadow: 0 28px 70px rgb(15 23 42 / 30%);
   width: 100%;
+}
+
+.modal__trigger,
+.modal__close {
+  padding: 0.78rem 1.1rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: #2563eb;
+  color: #ffffff;
+  cursor: pointer;
+  font-weight: 750;
+  box-shadow: 0 8px 18px rgb(37 99 235 / 22%);
+  transition:
+    background-color 160ms ease,
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.modal__trigger:hover,
+.modal__close:hover {
+  background: #1d4ed8;
+  box-shadow: 0 12px 24px rgb(37 99 235 / 28%);
+  transform: translateY(-0.125rem);
+}
+
+.modal__title {
+  margin: 0 0 1rem;
+  color: #0f172a;
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  line-height: 1.15;
+}
+
+.modal__content p {
+  color: #475569;
+  line-height: 1.65;
+}
+
+.modal__content fieldset {
+  display: grid;
+  gap: 0.9rem;
+  margin: 1.25rem 0;
+  padding: 1rem;
+  border: 1px solid #dbe4f0;
+  border-radius: 0.85rem;
+  background: #f8fafc;
+}
+
+.modal__content legend {
+  padding: 0 0.35rem;
+  color: #0f172a;
+  font-weight: 750;
+}
+
+.modal__content label {
+  display: grid;
+  gap: 0.35rem;
+  color: #334155;
+  font-weight: 650;
+}
+
+.modal__content select {
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.65rem;
+  background: #ffffff;
+  color: #0f172a;
+}
+
+.modal__close {
+  margin-top: 0.5rem;
 }

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ModalClose } from './ModalClose';
 import { ModalContent } from './ModalContent';
@@ -107,7 +107,7 @@ it('closes on an outside pointer event and restores focus to the trigger', async
 
   expect(onOpenChange).toHaveBeenCalledWith(false);
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-  expect(trigger).toHaveFocus();
+  await waitFor(() => expect(trigger).toHaveFocus());
 });
 
 it('restores focus to the previously active element after parent-driven opening', async () => {

@@ -7,6 +7,7 @@ import type {
   ComboboxOptionRecord,
 } from './Combobox.context';
 import type { ComboboxHandle, ComboboxRootProps, ComboboxValue } from './Combobox.types';
+import './Combobox.css';
 
 type ActiveOptionSetter = Dispatch<SetStateAction<string | null>>;
 
