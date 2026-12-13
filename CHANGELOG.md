@@ -833,3 +833,11 @@ Student asked to implement the remaining Combobox handle, compound parts, and RT
 - **Decision & justification:** Use a pure context-value builder because "Вариант A минимизирует связность с React-хуками, оставляет существующее поведение и контекст нетронутыми и легко покрывается unit-тестами благодаря детерминированному входу и выходу."
 - **Concepts explained:** A pure builder can transform already-computed Root state and callbacks into the context value without introducing hook lifecycle or state ownership; a focused hook can own the input ref and imperative handle.
 - **TODO:** None — focused Combobox tests, Oxlint, Oxfmt, and the production build pass.
+
+## 2026-12-13 — Preparing Pages deployment
+
+- **Did:** Confirmed that `main` already contains `.github/workflows/pages.yml`; no change to `main` is needed.
+- **Options considered:** Keep the existing workflow on `main`, or edit/add another Pages workflow; weighed the current workflow's `workflow_run` trigger, successful-CI guard, `advanced-hooks_*` branch filter, and avoiding unnecessary branch changes.
+- **Decision & justification:** Keep `main` untouched and deploy the working branch because "потому что нужно пушить эту ветку и деплоить ее".
+- **Concepts explained:** A `workflow_run` workflow on the default branch can react to a completed CI run and use that run's head branch/SHA to build the matching module.
+- **TODO:** Push `advanced-hooks-solution` and wait for the Pages deployment workflow to finish.
