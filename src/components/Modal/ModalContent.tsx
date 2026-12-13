@@ -163,12 +163,25 @@ function useDialogKeyboard(
   }, [contentRef, setOpen]);
 }
 
+function useDialogScrollLock() {
+  useLayoutEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+
+    document.body.style.overflow = 'hidden';
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, []);
+}
+
 function ModalContentLayer({ children, className }: ModalContentProps) {
   const { setOpen, titleId, contentId, triggerRef, contentRef } = useModalContext();
   const maxHeight = useDialogMaxHeight(contentRef);
 
   useDialogFocus(contentRef, triggerRef);
   useDialogKeyboard(contentRef, setOpen);
+  useDialogScrollLock();
   useOnClickOutside(contentRef, () => setOpen(false));
 
   const dialogClassName = ['modal-content', className].filter(Boolean).join(' ');

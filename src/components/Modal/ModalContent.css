@@ -81,6 +81,17 @@
   font-weight: 650;
 }
 
+.modal__content .modal__checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.modal__content .modal__checkbox input {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
 .modal__content select {
   width: 100%;
   padding: 0.65rem 0.75rem;

@@ -769,3 +769,51 @@ Student asked to implement the remaining Combobox handle, compound parts, and RT
 - **Decision & justification:** Use `waitFor`, because "Жду реальное асинхронное возвращение фокуса в DOM без вмешательства в таймеры и усложнения `userEvent`."
 - **Concepts explained:** Modal focus restoration is scheduled asynchronously, so a synchronous focus assertion can race the deferred `setTimeout` cleanup.
 - **TODO:** None — targeted Modal test passed; formatting passed; lint passed with the existing `ComboboxRoot` max-lines warning.
+
+## 2026-12-13 — Blocking background scroll in the Modal
+
+- **Did:** Chose the Modal background-scroll strategy; implementation followed in the final focused fix.
+- **Options considered:** `overflow: hidden` on `body` with restoration of the previous value, or `position: fixed` on `body` with saved `scrollY`; weighed scroll-position preservation, layout shift, and cleanup. Read `docs/TASK.md` → Feature 3 and `docs/portals.md` → modal lifecycle/accessibility.
+- **Decision & justification:** `overflow: hidden`, because "Сохраняет позицию прокрутки, не ломает поток макета и чисто откатывает предыдущее значение `overflow` при закрытии."
+- **Concepts explained:** A modal portal is mounted outside the React parent, but page scroll locking still belongs to the document lifecycle and must restore the original body style during cleanup.
+- **TODO:** Implemented and validated the scroll-lock effect in the Modal content lifecycle.
+
+## 2026-12-13 — Aligning the checkbox and text
+
+- **Did:** Chose the checkbox label layout; implementation followed in the final focused fix.
+- **Options considered:** A single `flex` row with `align-items: center`, or a two-column `grid`; weighed one-line alignment, readability, and CSS complexity.
+- **Decision & justification:** `flex row`, because "Простой и читаемый однострочный flex-ряд ровно выравнивает чекбокс с текстом без лишней сложности grid-колонок."
+- **Concepts explained:** A flex row lets the checkbox and its text share a single baseline-aligned line while preserving the label's accessible click target.
+- **TODO:** Implemented and verified the focused label layout in the Modal checkbox.
+
+## 2026-12-13 — Centering the Accordion indicator glyph
+
+- **Did:** Chose the Accordion indicator implementation; implementation followed in the final focused fix.
+- **Options considered:** Typographic centering for the existing `+` pseudo-element, or explicit two-bar CSS geometry; weighed exact centering, maintainability, and preserving the current expansion behavior.
+- **Decision & justification:** Text glyph, because "Точно центрирует знак внутри круга через типографику и выравнивание без лишней разметки и с сохранением текущей логики раскрытия."
+- **Concepts explained:** The existing `+` is a pseudo-element whose visual box can be centered with a fixed line box and explicit transform origin, rather than introducing extra DOM.
+- **TODO:** Implemented and verified the indicator centering in collapsed and expanded states.
+
+## 2026-12-13 — Applying Modal and showcase fixes
+
+- **Did:** Added Modal body scroll locking with previous-overflow restoration, made the checkbox label a single flex row, centered the Accordion plus/X glyph, and added a focused scroll-lock test.
+- **Options considered:** Applied the student's logged `overflow hidden`, `flex row`, and text-glyph choices.
+- **Decision & justification:** Applied the logged choices directly, because "Нужны именно блокировка прокрутки, однострочная галочка и точное центрирование знака в круге."
+- **Concepts explained:** The Modal cleanup restores document state; CSS flex alignment keeps the label on one line; a fixed line box and explicit flex centering improve pseudo-element glyph placement.
+- **TODO:** None — full unit tests, formatting, lint, and production build passed. Lint retains one pre-existing `ComboboxRoot` max-lines warning.
+
+## 2026-12-13 — Correcting the expanded Accordion glyph position
+
+- **Did:** Adjusted the expanded Accordion pseudo-element so the rotated `+` remains visually centered inside the circle.
+- **Options considered:** Kept the existing text-glyph approach and added a small top inset only to the expanded state; avoided changing the circle geometry or introducing extra DOM.
+- **Decision & justification:** Apply the small expanded-state inset because "крестик в раскрытом состоянии визуально выше центра, а круг и логика раскрытия должны остаться без изменений."
+- **Concepts explained:** Padding changes the flex content box without changing the pseudo-element's fixed dimensions, allowing the glyph to shift while the circle stays in place.
+- **TODO:** Verify the corrected visual position in the browser and rerun formatting and targeted tests.
+
+## 2026-12-13 — Fine-tuning Accordion glyph offsets
+
+- **Did:** Shifted the collapsed plus upward and the expanded cross upward/right inside its circle.
+- **Options considered:** Kept the existing pseudo-element and changed its flex content-box padding; avoided translating the circle itself or adding extra markup.
+- **Decision & justification:** Use padding offsets because "крестик нужно поднять и сдвинуть вправо, а плюс — поднять, не смещая сам круг."
+- **Concepts explained:** Bottom padding moves flex-centered content upward, and left padding moves it right while preserving the fixed circle dimensions.
+- **TODO:** Verify the final glyph offsets in the browser and rerun targeted checks.

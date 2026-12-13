@@ -105,7 +105,7 @@ function SessionOptions() {
           <option value="extended">Расширенный</option>
         </select>
       </label>
-      <label>
+      <label className="modal__checkbox">
         <input type="checkbox" defaultChecked />
         Проверить параметры перед началом
       </label>

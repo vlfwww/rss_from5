@@ -9,12 +9,14 @@ import { Modal } from './index';
 import { useState } from 'react';
 
 const originalWindowHeight = window.innerHeight;
+const originalBodyOverflow = document.body.style.overflow;
 
 afterEach(() => {
   Object.defineProperty(window, 'innerHeight', {
     configurable: true,
     value: originalWindowHeight,
   });
+  document.body.style.overflow = originalBodyOverflow;
 });
 
 interface ModalExampleProps {
@@ -93,6 +95,19 @@ it('portals the dialog, focuses its first control, traps Tab, and restores focus
 
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   expect(trigger).toHaveFocus();
+});
+
+it('locks background scroll while open and restores the previous overflow value', async () => {
+  const user = userEvent.setup();
+
+  document.body.style.overflow = 'scroll';
+  render(<ModalExample />);
+
+  await user.click(screen.getByRole('button', { name: 'Open dialog' }));
+  expect(document.body).toHaveStyle({ overflow: 'hidden' });
+
+  await user.click(screen.getByRole('button', { name: 'Close dialog' }));
+  expect(document.body).toHaveStyle({ overflow: 'scroll' });
 });
 
 it('closes on an outside pointer event and restores focus to the trigger', async () => {
