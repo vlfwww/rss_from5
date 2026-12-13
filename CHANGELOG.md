@@ -729,3 +729,11 @@ Student asked to implement the remaining Combobox handle, compound parts, and RT
 - **Decision & justification:** Apply the student's logged catalog, feedback, and responsive-layout choices.
 - **Concepts explained:** `useDeferredValue` keeps the input query immediate while the derived list catches up; `useMediaQuery` changes the grid presentation without coupling it to Combobox selection. Student explained that the input reads fresh `query`, while `deferredQuery` lags during expensive rendering; `aria-busy` and the polite status communicate that lag.
 - **TODO:** Verify the full showcase behavior in the browser if E2E scope is requested; otherwise continue with the next separate task slice.
+
+## 2026-12-13 — Choosing Accordion E2E scope
+
+- **Did:** Selected and added one connected keyboard-first browser journey for Accordion switching, plus the selected Combobox journey. Added separate `e2e/accordion.spec.ts` and `e2e/combobox.spec.ts` files and updated the stale smoke heading locator. Validation: `pnpm e2e` passed all 7 tests, `pnpm format` passed, and `pnpm lint` exited successfully with one existing max-lines warning in `ComboboxRoot`.
+- **Options considered:** One connected journey or several focused keyboard tests; weighed realistic flow continuity against failure localization and duplicated setup. Read `docs/TASK.md` → Feature 9 and `docs/README.md` → Playwright.
+- **Decision & justification:** Один связный keyboard-first сценарий сразу проверяет реалистичный путь «переход стрелками → активация Enter/Space → раскрытие панели» без лишнего дублирования шагов в нескольких тестах.
+- **Concepts explained:** A browser test should verify the public keyboard path and visible panel state through accessible roles, while RTL remains responsible for detailed component edge cases.
+- **TODO:** None for this browser-scenario slice.
