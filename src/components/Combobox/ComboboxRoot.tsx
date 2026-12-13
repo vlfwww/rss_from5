@@ -1,5 +1,5 @@
 import { useCallback, useDeferredValue, useId, useImperativeHandle, useRef, useState } from 'react';
-import type { Dispatch, SetStateAction } from 'react';
+import type { Dispatch, RefObject, SetStateAction, Ref } from 'react';
 import { ComboboxContext } from './Combobox.context';
 import type {
   ComboboxContextValue,
@@ -10,6 +10,9 @@ import type { ComboboxHandle, ComboboxRootProps, ComboboxValue } from './Combobo
 import './Combobox.css';
 
 type ActiveOptionSetter = Dispatch<SetStateAction<string | null>>;
+type ComboboxContextValueInput = Omit<ComboboxContextValue, 'inputRef' | 'open' | 'disabled'> & {
+  open: boolean;
+};
 
 function useComboboxValueState(props: ComboboxRootProps) {
   const [uncontrolledValue, setUncontrolledValue] = useState<ComboboxValue | null>(
@@ -169,6 +172,34 @@ function useComboboxOpenState(
   return { open, selectOption, onOpenChange };
 }
 
+function createComboboxContextValue(
+  props: ComboboxRootProps,
+  contextValue: ComboboxContextValueInput,
+): Omit<ComboboxContextValue, 'inputRef'> {
+  return {
+    ...contextValue,
+    open: contextValue.open && !props.disabled,
+    disabled: props.disabled ?? false,
+  };
+}
+
+function createComboboxHandle(inputRef: RefObject<HTMLInputElement | null>): ComboboxHandle {
+  return {
+    focus: () => inputRef.current?.focus(),
+  };
+}
+
+function useComboboxInputRef(rootRef: Ref<ComboboxHandle> | undefined) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  useImperativeHandle<ComboboxHandle, ComboboxHandle>(
+    rootRef,
+    () => createComboboxHandle(inputRef),
+    [inputRef],
+  );
+
+  return inputRef;
+}
+
 export function ComboboxRoot({ ref: rootRef, ...props }: ComboboxRootProps) {
   const [activeOptionId, setActiveOptionId] = useState<string | null>(null);
   const { selectedValue, commitValue } = useComboboxValueState(props);
@@ -184,15 +215,8 @@ export function ComboboxRoot({ ref: rootRef, ...props }: ComboboxRootProps) {
     deferredQuery,
     setActiveOptionId,
   );
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useComboboxInputRef(rootRef);
   const listId = useId();
-  useImperativeHandle<ComboboxHandle, ComboboxHandle>(
-    rootRef,
-    () => ({
-      focus: () => inputRef.current?.focus(),
-    }),
-    [inputRef],
-  );
   const { moveActiveOption, selectActiveOption } = useComboboxActiveOption(
     options,
     deferredQuery,
@@ -201,23 +225,24 @@ export function ComboboxRoot({ ref: rootRef, ...props }: ComboboxRootProps) {
     selectOption,
   );
   const contextValue: ComboboxContextValue = {
-    open: open && !props.disabled,
-    disabled: props.disabled ?? false,
-    selectedValue,
-    query,
-    isQueryPending,
-    hasVisibleOptions,
+    ...createComboboxContextValue(props, {
+      open,
+      selectedValue,
+      query,
+      isQueryPending,
+      hasVisibleOptions,
+      listId,
+      activeOptionId,
+      registerOption,
+      isOptionVisible,
+      onQueryChange,
+      onOpenChange,
+      selectOption,
+      moveActiveOption,
+      setActiveOptionId,
+      selectActiveOption,
+    }),
     inputRef,
-    listId,
-    activeOptionId,
-    registerOption,
-    isOptionVisible,
-    onQueryChange,
-    onOpenChange,
-    selectOption,
-    moveActiveOption,
-    setActiveOptionId,
-    selectActiveOption,
   };
 
   return <ComboboxContext.Provider value={contextValue}>{props.children}</ComboboxContext.Provider>;

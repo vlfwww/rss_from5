@@ -825,3 +825,11 @@ Student asked to implement the remaining Combobox handle, compound parts, and RT
 - **Decision & justification:** Use `useId` for explicit label and description linkage because "`useId` даёт уникальные и стабильные при гидратации `id` для явной связки элементов с их подписью и описанием (`aria-labelledby` / `aria-describedby` / `htmlFor`), чтобы доступность не ломалась при повторном рендере или нескольких экземплярах компонента на странице."
 - **Concepts explained:** Generated IDs can connect a control to visible label and description elements without relying on static IDs or a single `aria-label`.
 - **TODO:** None — the focused App test, formatting, lint, and targeted validation passed.
+
+## 2026-12-13 — Splitting the ComboboxRoot context construction
+
+- **Did:** Extracted a pure context-value builder and a focused input-ref/imperative-handle hook, removing the `ComboboxRoot` max-lines warning without changing behavior.
+- **Options considered:** Extract a pure context-value builder, extract a custom hook for context construction, or extract a provider component/helper; weighed React-hook coupling, behavior preservation, readability, and testability. Read `docs/advanced-hooks.md` → Composition patterns.
+- **Decision & justification:** Use a pure context-value builder because "Вариант A минимизирует связность с React-хуками, оставляет существующее поведение и контекст нетронутыми и легко покрывается unit-тестами благодаря детерминированному входу и выходу."
+- **Concepts explained:** A pure builder can transform already-computed Root state and callbacks into the context value without introducing hook lifecycle or state ownership; a focused hook can own the input ref and imperative handle.
+- **TODO:** None — focused Combobox tests, Oxlint, Oxfmt, and the production build pass.
