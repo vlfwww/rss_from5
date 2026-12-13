@@ -865,3 +865,19 @@ Student asked to implement the remaining Combobox handle, compound parts, and RT
 - **Decision & justification:** Translate all Russian modal UI text to English, as requested, while keeping the component behavior unchanged.
 - **Concepts explained:** Accessible names are user-visible text, so changing labels requires updating tests that locate controls by role and name.
 - **TODO:** None — targeted unit and E2E checks, lint, and formatting passed.
+
+## 2026-12-13 — Separating showcase functions
+
+- **Did:** Planned to move every showcase function out of `App.tsx`, with one function per file and `App.tsx` retaining only the `App` function.
+- **Options considered:** Keep the showcase functions in `App.tsx`, or extract each function into a dedicated module; weighed readability, ownership boundaries, and the previously agreed one-file-one-function structure.
+- **Decision & justification:** Use one file per function because "мы изначально обсудили разделение 1-файл-1-функция".
+- **Concepts explained:** A page-level component can compose dedicated showcase modules while keeping application state and page structure in `App`.
+- **TODO:** Extract the functions and constants, update imports, then run targeted tests, type-checking, lint, and formatting.
+
+## 2026-12-13 — Implementing the showcase extraction
+
+- **Did:** Moved `SessionInformation`, `SessionOptions`, `ModalShowcase`, `AccordionShowcase`, and `ComboboxShowcase` into dedicated `src/showcase` modules. `App.tsx` now contains only the `App` function and its imports.
+- **Options considered:** Kept the previously selected one-file-one-function structure and colocated each showcase-specific constant/type with its consumer.
+- **Decision & justification:** Use one file per function because "мы изначально обсудили разделение 1-файл-1-функция".
+- **Concepts explained:** Dedicated showcase modules keep page composition in `App` while isolating each rendered section and its local data.
+- **TODO:** None — targeted App tests, type-checking/build, lint, and formatting passed.
