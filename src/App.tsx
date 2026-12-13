@@ -1,4 +1,46 @@
+import { useState } from 'react';
 import { Modal } from './components/Modal';
+import { Accordion } from './components/Accordion/Accordion';
+import { AccordionItem } from './components/Accordion/AccordionItem';
+import { AccordionPanel } from './components/Accordion/AccordionPanel';
+import { AccordionTrigger } from './components/Accordion/AccordionTrigger';
+import { Combobox } from './components/Combobox';
+import type { ComboboxValue } from './components/Combobox/Combobox.types';
+import { FilteredList } from './components/FilteredList/FilteredList';
+import { scenarioCatalog } from './components/FilteredList/catalog';
+
+const patternExplanations = [
+  {
+    value: 'composition',
+    title: 'Compound Composition & Shared Context',
+    description:
+      'Splitting widgets like Accordion and Combobox into coordinated subcomponents preserves flexible external markup while keeping state, IDs, and relationships encapsulated inside context.',
+  },
+  {
+    value: 'accessibility',
+    title: 'ARIA Semantics & Keyboard-First Navigation',
+    description:
+      'Explicit ARIA relationships such as aria-expanded, aria-controls, and aria-activedescendant, combined with predictable keyboard shortcuts, keep widgets operable without a pointer.',
+  },
+  {
+    value: 'state-ownership',
+    title: 'Single Source of Truth in State Ownership',
+    description:
+      'In uncontrolled mode a component owns its state; in controlled mode the parent supplies the value and handles change requests, making ownership clear to both sides.',
+  },
+];
+
+const colorOptions = [
+  { value: 'ocean-blue', label: 'Ocean Blue', swatch: '#2563eb' },
+  { value: 'coral', label: 'Coral', swatch: '#f97360' },
+  { value: 'forest-green', label: 'Forest Green', swatch: '#15803d' },
+  { value: 'golden-amber', label: 'Golden Amber', swatch: '#d97706' },
+];
+
+interface ComboboxShowcaseProps {
+  selectedValue: ComboboxValue | null;
+  onValueChange: (value: ComboboxValue | null) => void;
+}
 
 function SessionInformation() {
   return (
@@ -88,23 +130,79 @@ function ModalShowcase() {
   );
 }
 
-/**
- * Placeholder starting point.
- *
- * This is a coaching starter, not a finished app. Do NOT ask the AI to build the
- * whole Component Kit here — read docs/TASK.md, plan the approach with your assistant, and
- * build it in small, understood steps. Replace this component as you go, and
- * record each decision in CHANGELOG.md.
- */
+function AccordionShowcase() {
+  return (
+    <section aria-labelledby="patterns-heading">
+      <h2 id="patterns-heading">Patterns behind the components</h2>
+      <p>
+        Explore the composition and accessibility ideas shared by the widgets in this kit. Open
+        multiple topics to compare them.
+      </p>
+      <Accordion defaultValue={['composition']}>
+        {patternExplanations.map(({ value, title, description }) => (
+          <AccordionItem key={value} value={value}>
+            <AccordionTrigger>{title}</AccordionTrigger>
+            <AccordionPanel>
+              <p>{description}</p>
+            </AccordionPanel>
+          </AccordionItem>
+        ))}
+      </Accordion>
+    </section>
+  );
+}
+
+function ComboboxShowcase({ selectedValue, onValueChange }: ComboboxShowcaseProps) {
+  const selectedColor = colorOptions.find((option) => option.value === selectedValue);
+
+  return (
+    <section aria-labelledby="combobox-heading">
+      <h2 id="combobox-heading">Keyboard-first color selection</h2>
+      <p>Search the palette and use the arrow keys to select a color.</p>
+      <Combobox.Root value={selectedValue} onValueChange={onValueChange}>
+        <Combobox.Input aria-label="Search colors" placeholder="Type a color name" />
+        <Combobox.List aria-label="Color options">
+          {colorOptions.map(({ value, label }) => (
+            <Combobox.Option key={value} value={value}>
+              {label}
+            </Combobox.Option>
+          ))}
+        </Combobox.List>
+        <Combobox.Empty>No matching colors</Combobox.Empty>
+      </Combobox.Root>
+      <output>
+        <span
+          aria-hidden="true"
+          style={{
+            display: 'inline-block',
+            width: '4rem',
+            height: '4rem',
+            border: '1px solid #64748b',
+            borderRadius: '0.5rem',
+            backgroundColor: selectedColor?.swatch ?? '#f1f5f9',
+            verticalAlign: 'middle',
+          }}
+        />{' '}
+        Selected color: {selectedColor?.label ?? 'None'}
+      </output>
+    </section>
+  );
+}
+
 export function App() {
+  const [selectedColor, setSelectedColor] = useState<ComboboxValue | null>('ocean-blue');
+
   return (
     <main>
-      <h1>Component Kit — start here</h1>
+      <h1>UI Patterns &amp; Advanced Hooks Showcase</h1>
       <p>
-        Open <code>docs/TASK.md</code> for the requirements, then work through them with your AI
-        assistant as a coach (see <code>AGENTS.md</code>). Log every decision in{' '}
-        <code>CHANGELOG.md</code>.
+        An interactive showcase of accessible compound components and modern React hooks, covering
+        modal focus management, keyboard-first selection, and responsive filtering over large
+        datasets.
       </p>
+      <AccordionShowcase />
+      <ComboboxShowcase selectedValue={selectedColor} onValueChange={setSelectedColor} />
+      <FilteredList items={scenarioCatalog} />
       <ModalShowcase />
     </main>
   );

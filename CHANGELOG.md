@@ -641,3 +641,91 @@ Student asked to implement the remaining Combobox handle, compound parts, and RT
 - **Decision & justification:** Keep Accordion expansion in Accordion; keep Combobox selected value in App and its query internal; let the filtered-list component own its query, deferred value, and responsive presentation. Use a catalog with hundreds of meaningful scenario combinations because "Расширенный каталог на сотни записей создаёт достаточную вычислительную нагрузку при фильтрации и рендере, чтобы `useDeferredValue` реально разгружал ввод: строка поиска и фокус обновляются мгновенно, а пересчёт и перерисовка большого списка откладываются и становятся заметными в работе, тогда как на десятке элементов всё и так отрабатывает мгновенно."
 - **Concepts explained:** Separate state ownership prevents the list filter from being coupled to Combobox selection; keep the controlled selected value distinct from Combobox's internal query.
 - **TODO:** Implement the page overview and Accordion section first; Proceed to Combobox and the filtered-list component.
+
+## 2026-12-13 — Choosing Accordion showcase content
+
+- **Did:** Selected the Accordion section's showcase scenario; implementation has not started.
+- **Options considered:** Use an overview of kit sections, explanations of component patterns, or another scenario; weighed clarity of the page overview, how well multiple-open behavior supports the content, and what visitors should learn. Read `docs/TASK.md` → Features 2 and 7 and `docs/advanced-hooks.md` → Composition patterns / Accessible widgets.
+- **Decision & justification:** Use explanations of patterns because "посетитель сразу видит, как в проекте устроены композиция и доступность виджетов, а возможность держать открытыми сразу несколько пунктов позволяет свободно сравнивать разные паттерны рядом друг с другом (в отличие от сухого оглавления в первом варианте)".
+- **Concepts explained:** Multiple expansion supports comparing open explanations side by side.
+- **TODO:** Implement the page overview and Accordion showcase; then proceed to the Combobox and filtered-list slices.
+
+## 2026-12-13 — Choosing Accordion explanation topics
+
+- **Did:** Defined the English page heading and intro, and selected three Accordion explanation topics; implementation has not started.
+- **Options considered:** Explain composition, controlled/uncontrolled state, and concurrent filtering/adaptive layout, or explain composition, ARIA/keyboard navigation, and single-source-of-truth state ownership; weighed shared architectural foundations against leaving live hook behavior for the list section.
+- **Decision & justification:** Use composition, ARIA/keyboard navigation, and single-source-of-truth because "Эти три темы задают общую архитектурную базу для составных виджетов проекта (`Modal`, `Accordion`, `Combobox`), тогда как concurrent-фильтрацию и адаптивность логичнее показать прямо в секции списка рядом с живым поведением хуков."
+- **Concepts explained:** Keep conceptual explanations in Accordion and demonstrate concurrent filtering/adaptive layout alongside the interactive list.
+- **TODO:** Implement the page overview and Accordion showcase.
+
+## 2026-12-13 — Choosing Accordion's initial state
+
+- **Did:** Selected the initial expansion state for the Accordion showcase; implementation has not started.
+- **Options considered:** Start with all items closed, the first item open, or all three open; weighed immediate context, text density, and discovery of the multiple-open behavior. Read `docs/advanced-hooks.md` → Accessible widgets.
+- **Decision & justification:** Open only the first item because "Открытый первый пункт сразу даёт быстрый обзор формата и содержания без перегрузки экрана текстом, а закрытые соседние пункты приглашают раскрыть их и сравнить все три паттерна рядом в режиме множественного раскрытия."
+- **Concepts explained:** `defaultValue` seeds the initial open item while the Accordion continues to own its uncontrolled expansion state.
+- **TODO:** Implement and test the page overview and Accordion showcase; then proceed to the Combobox and filtered-list slices.
+
+## 2026-12-13 — Implementing page overview and Accordion
+
+- **Did:** Replaced the starter text with the chosen English page overview; added the three-topic Accordion section, initially opening the first topic, and retained the existing Modal showcase. Added RTL coverage for the overview, initial expansion, and opening a second topic without closing the first.
+- **Options considered:** Followed the selected overview content, pattern topics, and initial Accordion state; kept the existing Modal demonstration unchanged.
+- **Decision & justification:** Apply the student's logged choices for overview content, Accordion topic selection, and multiple-open comparison.
+- **Concepts explained:** The Accordion's uncontrolled `defaultValue` sets its initial state; its shared context then allows multiple independent items to remain open. Student explained that clicking another item adds its key to the open-key array instead of replacing the initial key.
+- **TODO:** Proceed to the Combobox and filtered-list component as the next separate slice.
+
+## 2026-12-13 — Choosing Combobox option domain
+
+- **Did:** Selected the Combobox showcase's option domain; implementation has not started.
+- **Options considered:** Demonstrate a color palette, component-review statuses, or Accordion pattern names; weighed label clarity, keyboard filtering/navigation, and whether the demo stands apart from Accordion. Read `docs/advanced-hooks.md` → Accessible widgets → Combobox.
+- **Decision & justification:** Use a color palette because "Короткие узнаваемые названия цветов легко фильтруются с клавиатуры по первым буквам и позволяют навигировать стрелками, а выбранное controlled-значение сразу наглядно применяется родителем в визуальном превью и статусе рядом с `Combobox`."
+- **Concepts explained:** A controlled selected value can drive both the Combobox selection and a separate parent-rendered preview.
+- **TODO:** Choose the initial selected color, then implement the controlled Combobox showcase.
+
+## 2026-12-13 — Choosing Combobox initial selection
+
+- **Did:** Chose to render the controlled Combobox with a color already selected on first load; implementation has not started.
+- **Options considered:** Start with no selected color and a neutral preview, or preselect a color; weighed visibility of the empty state against an immediate demonstration of parent-controlled selection.
+- **Decision & justification:** Preselect a color because "Предвыбранный цвет избавляет стартовый экран от обезличенного empty state и с первой секунды наглядно показывает связь между controlled-значением в `App` и живым цветовым preview."
+- **Concepts explained:** The parent can supply an initial controlled value and update it from `onValueChange`.
+- **TODO:** Implement the controlled Combobox showcase using the selected initial color.
+
+## 2026-12-13 — Choosing Combobox initial color
+
+- **Did:** Selected Ocean Blue as the initial palette value; implementation has not started.
+- **Options considered:** Ocean Blue, Coral, Forest Green, or Golden Amber; weighed the swatch's visibility and the searchability of its label.
+- **Decision & justification:** Start with Ocean Blue because "он даёт выразительный, хорошо заметный контрастный swatch в preview (и органично смотрится как основной UI-акцент), а двусловная метка позволяет наглядно проверять клавиатурный поиск как по первому слову (oc), так и по второму (bl)."
+- **Concepts explained:** Searching a multiword option label demonstrates substring filtering independently of the selected value.
+- **TODO:** Implement and test the controlled Combobox showcase; then implement the standalone filtered-list component.
+
+## 2026-12-13 — Implementing the Combobox showcase
+
+- **Did:** Added an English color Combobox showcase with parent-controlled selection, an Ocean Blue initial value, keyboard-searchable color options, and a live swatch/selection output. Added an App test that filters to Coral, selects it with the keyboard, and verifies the parent preview updates while the query remains visible.
+- **Options considered:** Followed the selected controlled-value model, color-palette domain, and Ocean Blue initial selection; kept query state inside the Combobox.
+- **Decision & justification:** Apply the student's logged choices for separate query/selection ownership and parent-driven preview.
+- **Concepts explained:** The Combobox query is separate from the selected value; `onValueChange` updates the parent's controlled value, which drives the output preview. Student explained that local query state stays inside Combobox, while the parent-owned selection is passed to both widget and preview through `value`, then `onValueChange` updates App and the next render updates both.
+- **TODO:** Implement the standalone filtered-list component with deferred filtering and responsive layout.
+
+## 2026-12-13 — Choosing filtered-list catalog model
+
+- **Did:** Selected the model for constructing the expanded scenario catalog; implementation has not started.
+- **Options considered:** Build combinations from widget/keyboard/ARIA dimensions, build combinations from UI scenario/state/user-task dimensions, or choose other dimensions; weighed whether titles, categories, and descriptions remain distinct and meaningful rather than repetitive. Read `docs/TASK.md` → Feature 5 and `docs/advanced-hooks.md` → Concurrent features.
+- **Decision & justification:** Use UI scenario × state × user task because "поиск идёт сразу по трём полям (title, category, description), связка сценарий + состояние + задача наполняет каждое из этих полей разным словарём: имя паттерна задаёт title, домен/группа — category, а состояние и пользовательская задача — осмысленный description без копипаста случайных строк."
+- **Concepts explained:** Separate searchable fields can use scenario, state, and task vocabulary to create varied text for the same catalog record.
+- **TODO:** Choose catalog expansion, pending feedback, and responsive breakpoint details before implementation.
+
+## 2026-12-13 — Choosing filtered-list catalog and feedback details
+
+- **Did:** Defined the catalog dimensions, expansion strategy, pending feedback, and responsive breakpoint for the standalone filtered list; implementation has not started.
+- **Options considered:** Full Cartesian expansion or curated valid combinations; pending `aria-busy` plus polite status or final-only feedback; 40rem, 48rem, or 56rem for the responsive breakpoint. Read `docs/TASK.md` → Feature 5 and `docs/advanced-hooks.md` → Concurrent features / `useMediaQuery`.
+- **Decision & justification:** Use curated valid combinations of UI scenarios, states, and user tasks because "даёт сотни реалистичных карточек без бессмысленных пар и наполняет `title`, `category` и `description` живым, не повторяющимся текстом для поиска." Use `aria-busy` plus polite "Updating results" feedback because "при отложенной фильтрации через `useDeferredValue` явно показывает момент пересчёта списка и не теряет финальный результат или сообщение об отсутствии совпадений." Use 48rem because "задаёт чёткий порог перехода между одноколоночным видом на узком экране и многоколоночной сеткой при проверке `useMediaQuery`."
+- **Concepts explained:** Curated dimensions keep generated records meaningful; `useDeferredValue` can keep the query immediate while a pending status describes deferred filtering; `useMediaQuery` can switch presentation at the chosen breakpoint.
+- **TODO:** Implement the standalone filtered list and focused behavior tests.
+
+## 2026-12-13 — Implementing the filtered list
+
+- **Did:** Added a standalone `FilteredList` component with an immediate query, deferred filtering through `useDeferredValue`, polite pending/final status feedback, `aria-busy`, and a 48rem responsive grid through `useMediaQuery`. Added a 224-record curated scenario catalog, focused component tests, and App coverage for the standalone section.
+- **Options considered:** Followed the selected curated scenario/state/task catalog, pending status feedback, and 48rem breakpoint; kept query/deferred state inside the list component.
+- **Decision & justification:** Apply the student's logged catalog, feedback, and responsive-layout choices.
+- **Concepts explained:** `useDeferredValue` keeps the input query immediate while the derived list catches up; `useMediaQuery` changes the grid presentation without coupling it to Combobox selection. Student explained that the input reads fresh `query`, while `deferredQuery` lags during expensive rendering; `aria-busy` and the polite status communicate that lag.
+- **TODO:** Verify the full showcase behavior in the browser if E2E scope is requested; otherwise continue with the next separate task slice.
