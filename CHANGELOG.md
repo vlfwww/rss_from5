@@ -849,3 +849,11 @@ Student asked to implement the remaining Combobox handle, compound parts, and RT
 - **Decision & justification:** Rename the working branch to `advanced-hooks_solution` and push it because "чтобы не трогать main".
 - **Concepts explained:** GitHub Actions glob filters are literal about separators: `advanced-hooks_*` requires an underscore after `advanced-hooks`, while `advanced-hooks-solution` has a hyphen.
 - **TODO:** Rename and push the branch, then wait for successful CI and the Pages deployment workflow.
+
+## 2026-12-13 — Deploying directly from CI
+
+- **Did:** Added a deployment job to the branch CI workflow that waits for both check and E2E jobs, builds the `advanced-hooks` module with the Pages base path, uploads `dist`, and deploys it.
+- **Options considered:** Keep the unreliable `workflow_run` trigger, add `workflow_dispatch` to the main Pages workflow, or deploy from a job in the branch CI workflow; weighed main-branch changes, trigger reliability, and direct success gating.
+- **Decision & justification:** Deploy from the branch CI workflow because "Деплой идёт напрямую в CI самой ветки без правок `main` и без ненадежного триггера `workflow_run`."
+- **Concepts explained:** A deployment job with `needs: [check, e2e]` runs only after every required CI job succeeds; job-level Pages permissions and `deploy-pages` provide the deployment identity and wait for the final status.
+- **TODO:** Commit, push the branch, and wait for the CI deployment job to finish.
