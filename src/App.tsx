@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Modal } from './components/Modal';
 import { Accordion } from './components/Accordion/Accordion';
 import { AccordionItem } from './components/Accordion/AccordionItem';
@@ -155,16 +155,24 @@ function AccordionShowcase() {
 
 function ComboboxShowcase({ selectedValue, onValueChange }: ComboboxShowcaseProps) {
   const selectedColor = colorOptions.find((option) => option.value === selectedValue);
+  const inputId = useId();
+  const labelId = useId();
+  const descriptionId = useId();
 
   return (
     <section className="showcase__section" aria-labelledby="combobox-heading">
       <h2 id="combobox-heading">Keyboard-first color selection</h2>
-      <p>Search the palette and use the arrow keys to select a color.</p>
+      <p id={descriptionId}>Search the palette and use the arrow keys to select a color.</p>
       <div className="combobox">
         <Combobox.Root value={selectedValue} onValueChange={onValueChange}>
+          <label id={labelId} htmlFor={inputId}>
+            Search colors
+          </label>
           <Combobox.Input
+            id={inputId}
             className="combobox__input"
-            aria-label="Search colors"
+            aria-labelledby={labelId}
+            aria-describedby={descriptionId}
             placeholder="Type a color name"
           />
           <Combobox.List className="combobox__list" aria-label="Color options">

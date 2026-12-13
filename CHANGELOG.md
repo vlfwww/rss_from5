@@ -817,3 +817,11 @@ Student asked to implement the remaining Combobox handle, compound parts, and RT
 - **Decision & justification:** Use padding offsets because "крестик нужно поднять и сдвинуть вправо, а плюс — поднять, не смещая сам круг."
 - **Concepts explained:** Bottom padding moves flex-centered content upward, and left padding moves it right while preserving the fixed circle dimensions.
 - **TODO:** Verify the final glyph offsets in the browser and rerun targeted checks.
+
+## 2026-12-13 — Wiring Combobox label and description IDs
+
+- **Did:** Added `useId`-generated input, label, and description IDs to the Combobox showcase, connected the visible label and description through `aria-labelledby`/`aria-describedby`, and added a focused App test for the relationships.
+- **Options considered:** Generate stable IDs with `useId` and connect the input through `aria-labelledby`/`aria-describedby`, or keep a single `aria-label` and an unlinked description; weighed duplicate-instance safety, hydration stability, and explicit accessible-name/description relationships. Read `docs/advanced-hooks.md` → Layout and identity (`useId`) and Accessible widgets → Combobox.
+- **Decision & justification:** Use `useId` for explicit label and description linkage because "`useId` даёт уникальные и стабильные при гидратации `id` для явной связки элементов с их подписью и описанием (`aria-labelledby` / `aria-describedby` / `htmlFor`), чтобы доступность не ломалась при повторном рендере или нескольких экземплярах компонента на странице."
+- **Concepts explained:** Generated IDs can connect a control to visible label and description elements without relying on static IDs or a single `aria-label`.
+- **TODO:** None — the focused App test, formatting, lint, and targeted validation passed.

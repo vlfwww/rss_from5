@@ -71,6 +71,20 @@ it('updates the parent-controlled color preview after keyboard selection', async
   expect(colorOutput.querySelector('span')).toHaveStyle({ backgroundColor: '#f97360' });
 });
 
+it('links the Combobox input to its generated label and description IDs', () => {
+  render(<App />);
+
+  const input = screen.getByRole('combobox', { name: 'Search colors' });
+  const label = screen.getByText('Search colors');
+  const description = screen.getByText(
+    'Search the palette and use the arrow keys to select a color.',
+  );
+
+  expect(label).toHaveAttribute('for', input.id);
+  expect(input).toHaveAttribute('aria-labelledby', label.id);
+  expect(input).toHaveAttribute('aria-describedby', description.id);
+});
+
 it('renders the standalone responsive scenario list', async () => {
   const user = userEvent.setup();
   render(<App />);
