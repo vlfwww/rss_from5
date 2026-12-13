@@ -6,5 +6,7 @@ import { test, expect } from '@playwright/test';
 // combobox, switch tabs / accordion panels.
 test('app loads and shows the starting heading', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: /component kit/iu })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: /UI Patterns & Advanced Hooks Showcase/iu }),
+  ).toBeVisible();
 });
