@@ -841,3 +841,11 @@ Student asked to implement the remaining Combobox handle, compound parts, and RT
 - **Decision & justification:** Keep `main` untouched and deploy the working branch because "потому что нужно пушить эту ветку и деплоить ее".
 - **Concepts explained:** A `workflow_run` workflow on the default branch can react to a completed CI run and use that run's head branch/SHA to build the matching module.
 - **TODO:** Push `advanced-hooks-solution` and wait for the Pages deployment workflow to finish.
+
+## 2026-12-13 — Fixing the Pages branch filter mismatch
+
+- **Did:** Identified that CI succeeded for `advanced-hooks-solution`, but the Pages workflow did not create a run because `advanced-hooks_*` does not match the hyphenated branch name.
+- **Options considered:** Rename the working branch to `advanced-hooks_solution`, broaden the workflow filter to `advanced-hooks-*`, or add the exact `advanced-hooks-solution` branch; weighed keeping `main` untouched and preserving the requested `advanced-hooks_*` pattern.
+- **Decision & justification:** Rename the working branch to `advanced-hooks_solution` and push it because "чтобы не трогать main".
+- **Concepts explained:** GitHub Actions glob filters are literal about separators: `advanced-hooks_*` requires an underscore after `advanced-hooks`, while `advanced-hooks-solution` has a hyphen.
+- **TODO:** Rename and push the branch, then wait for successful CI and the Pages deployment workflow.
